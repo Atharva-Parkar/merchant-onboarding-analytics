@@ -1,0 +1,45 @@
+-- Create each definition separately in Power BI Desktop.
+
+-- Date table. Sort Month by Month Number.
+DimDate =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2026, 7, 1 ), DATE ( 2026, 12, 31 ) ),
+    "Month", FORMAT ( [Date], "MMM" ),
+    "Month Number", MONTH ( [Date] ),
+    "Day Type", IF ( WEEKDAY ( [Date], 2 ) > 5, "Weekend", "Weekday" )
+)
+
+-- Calculated columns on FactApplication
+SLA Result =
+VAR AsOf = DATE ( 2026, 12, 23 )
+RETURN
+    SWITCH (
+        TRUE (),
+        NOT ISBLANK ( FactApplication[completed_at] ) && FactApplication[processing_hours] <= 24, "Met",
+        NOT ISBLANK ( FactApplication[completed_at] ), "Breached",
+        ( AsOf - FactApplication[submitted_at] ) * 24 > 24, "Breached",
+        "Open"
+    )
+
+Time Band =
+SWITCH (
+    TRUE (),
+    ISBLANK ( FactApplication[processing_hours] ), "Pending",
+    FactApplication[processing_hours] <= 4, "1. 0-4 hrs",
+    FactApplication[processing_hours] <= 12, "2. 4-12 hrs",
+    FactApplication[processing_hours] <= 24, "3. 12-24 hrs",
+    "4. Over 24 hrs"
+)
+
+-- Measures on FactApplication
+Total Applications = COUNTROWS ( FactApplication )
+Activations = CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[status] = "Activated" ) )
+Failures = CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[status] = "Failed" ) )
+Pending = CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[status] = "Pending" ) )
+Activation Rate = DIVIDE ( [Activations], [Activations] + [Failures] )
+Failure Rate = DIVIDE ( [Failures], [Activations] + [Failures] )
+Avg Activation Hours = CALCULATE ( AVERAGE ( FactApplication[processing_hours] ), KEEPFILTERS ( FactApplication[status] = "Activated" ) )
+Median Activation Hours = CALCULATE ( MEDIAN ( FactApplication[processing_hours] ), KEEPFILTERS ( FactApplication[status] = "Activated" ) )
+SLA Met = CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[SLA Result] = "Met" ) )
+SLA Breaches = CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[SLA Result] = "Breached" ) )
+SLA Compliance = DIVIDE ( [SLA Met], [SLA Met] + [SLA Breaches] )

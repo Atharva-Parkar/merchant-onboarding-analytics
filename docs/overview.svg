@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" role="img" aria-labelledby="title desc">
+<title id="title">Merchant onboarding outcomes</title><desc id="desc">Of 10,000 synthetic applications, 9,220 activated. E-commerce had the highest failure rate. In the West, 7.54% of weekend applications missed the deadline compared with 2.24% on weekdays.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1200" height="580" fill="#F4F8F9"/>
+<rect x="0" y="0" width="1200" height="175" fill="#112F42"/>
+<text x="38" y="42" text-anchor="start" font-size="17" font-weight="700" fill="#94E2D2">MERCHANT ONBOARDING    /    SYNTHETIC DATA</text>
+<text x="1160" y="42" text-anchor="end" font-size="18" font-weight="400" fill="#FFFFFF">July 1 – December 22, 2026</text>
+<text x="38" y="110" text-anchor="start" font-size="45" font-weight="700" fill="#FFFFFF">10,000</text>
+<text x="38" y="143" text-anchor="start" font-size="20" font-weight="400" fill="#D4E0E7">Applications</text>
+<rect x="302" y="73" width="1" height="75" fill="#416073"/>
+<text x="332" y="110" text-anchor="start" font-size="45" font-weight="700" fill="#FFFFFF">92.27%</text>
+<text x="332" y="143" text-anchor="start" font-size="20" font-weight="400" fill="#D4E0E7">Activation rate</text>
+<rect x="596" y="73" width="1" height="75" fill="#416073"/>
+<text x="626" y="110" text-anchor="start" font-size="45" font-weight="700" fill="#FFFFFF">98.19%</text>
+<text x="626" y="143" text-anchor="start" font-size="20" font-weight="400" fill="#D4E0E7">Within 24 hours</text>
+<rect x="890" y="73" width="1" height="75" fill="#416073"/>
+<text x="920" y="110" text-anchor="start" font-size="45" font-weight="700" fill="#FFCE88">181</text>
+<text x="920" y="143" text-anchor="start" font-size="20" font-weight="400" fill="#D4E0E7">Missed deadlines</text>
+<rect x="600" y="205" width="1" height="289" fill="#DAE4E8"/>
+<text x="38" y="230" text-anchor="start" font-size="26" font-weight="700" fill="#112F42">Failure rate by merchant type</text>
+<text x="38" y="261" text-anchor="start" font-size="19" font-weight="400" fill="#486071">Share of completed applications</text>
+<text x="38" y="309" text-anchor="start" font-size="20" font-weight="400" fill="#112F42">E-commerce</text>
+<rect x="183" y="293" width="288" height="17" fill="#E0E9ED"/>
+<rect x="183" y="293" width="273.85" height="17" fill="#BB4A29"/>
+<text x="560" y="309" text-anchor="end" font-size="20" font-weight="700" fill="#112F42">11.41%</text>
+<text x="38" y="359" text-anchor="start" font-size="20" font-weight="400" fill="#112F42">Services</text>
+<rect x="183" y="343" width="288" height="17" fill="#E0E9ED"/>
+<rect x="183" y="343" width="167.59" height="17" fill="#08776E"/>
+<text x="560" y="359" text-anchor="end" font-size="20" font-weight="700" fill="#112F42">6.98%</text>
+<text x="38" y="409" text-anchor="start" font-size="20" font-weight="400" fill="#112F42">Restaurant</text>
+<rect x="183" y="393" width="288" height="17" fill="#E0E9ED"/>
+<rect x="183" y="393" width="162.82" height="17" fill="#08776E"/>
+<text x="560" y="409" text-anchor="end" font-size="20" font-weight="700" fill="#112F42">6.78%</text>
+<text x="38" y="459" text-anchor="start" font-size="20" font-weight="400" fill="#112F42">Retail</text>
+<rect x="183" y="443" width="288" height="17" fill="#E0E9ED"/>
+<rect x="183" y="443" width="155.18" height="17" fill="#08776E"/>
+<text x="560" y="459" text-anchor="end" font-size="20" font-weight="700" fill="#112F42">6.47%</text>
+<text x="638" y="230" text-anchor="start" font-size="26" font-weight="700" fill="#112F42">Missed deadlines in the West</text>
+<text x="638" y="261" text-anchor="start" font-size="19" font-weight="400" fill="#486071">Share of assessed applications by submission day</text>
+<text x="638" y="309" text-anchor="start" font-size="20" font-weight="400" fill="#112F42">Weekend</text>
+<text x="752" y="309" text-anchor="start" font-size="18" font-weight="400" fill="#486071">56 of 743</text>
+<text x="1156" y="309" text-anchor="end" font-size="20" font-weight="700" fill="#112F42">7.54%</text>
+<rect x="638" y="322" width="518" height="19" fill="#E0E9ED"/>
+<rect x="638" y="322" width="488.02" height="19" fill="#BB4A29"/>
+<text x="638" y="402" text-anchor="start" font-size="20" font-weight="400" fill="#112F42">Weekday</text>
+<text x="752" y="402" text-anchor="start" font-size="18" font-weight="400" fill="#486071">44 of 1,961</text>
+<text x="1156" y="402" text-anchor="end" font-size="20" font-weight="700" fill="#112F42">2.24%</text>
+<rect x="638" y="415" width="518" height="19" fill="#E0E9ED"/>
+<rect x="638" y="415" width="145.28" height="19" fill="#08776E"/>
+<rect x="38" y="502" width="1120" height="1" fill="#DAE4E8"/>
+<text x="38" y="550" text-anchor="start" font-size="21" font-weight="700" fill="#08776E">9,220 activated</text>
+<text x="233" y="550" text-anchor="start" font-size="21" font-weight="700" fill="#112F42">772 failed</text>
+<text x="376" y="550" text-anchor="start" font-size="21" font-weight="700" fill="#486071">8 pending</text>
+<text x="1158" y="550" text-anchor="end" font-size="19" font-weight="400" fill="#486071">A decision within 24 hours counts even if the application fails.</text>
+</g>
+</svg>
