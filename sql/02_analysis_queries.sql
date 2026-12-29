@@ -62,3 +62,26 @@ SELECT CASE WHEN merchant_type='E-commerce' THEN 'E-commerce' ELSE 'All others' 
        ROUND(100.0 * SUM(CASE WHEN status='Failed' AND failure_reason<>'API error' THEN 1 ELSE 0 END)
              / COUNT(*), 2) AS other_failure_pct
 FROM application_metrics WHERE status<>'Pending' GROUP BY 1 ORDER BY 1 DESC;
+
+-- Compare the same number of days in November and December.
+SELECT substr(submitted_date, 1, 7) AS month, COUNT(*) AS submissions,
+       ROUND(AVG(CASE WHEN status='Activated' THEN processing_hours END), 2) AS activation_hours
+FROM application_metrics
+WHERE submitted_date BETWEEN '2026-11-01' AND '2026-12-22'
+  AND substr(submitted_date, 9, 2) <= '22'
+GROUP BY month ORDER BY month;
+
+-- Match the heatmap. Monday is day 1, Sunday is day 7.
+SELECT region, (CAST(strftime('%w', submitted_date) AS INTEGER) + 6) % 7 + 1 AS weekday,
+       SUM(sla_result <> 'Open') AS assessed, SUM(sla_result = 'Breached') AS late,
+       ROUND(100.0 * SUM(sla_result = 'Breached') / SUM(sla_result <> 'Open'), 2) AS breach_pct
+FROM application_metrics
+GROUP BY region, weekday ORDER BY region, weekday;
+
+-- Reconcile the example drill-through and pending age.
+SELECT SUM(merchant_type='E-commerce' AND failure_reason='API error') AS api_drillthrough_rows,
+       ROUND(MAX(CASE WHEN status='Pending' THEN
+           (unixepoch('2026-12-23') - unixepoch(submitted_at)) / 3600.0 END), 2) AS oldest_pending_hours,
+       ROUND(100.0 * SUM(status='Activated' AND submitted_date >= '2026-11-23')
+             / SUM(status<>'Pending' AND submitted_date >= '2026-11-23'), 2) AS trailing_activation_pct
+FROM application_metrics;

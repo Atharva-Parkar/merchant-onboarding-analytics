@@ -32,14 +32,239 @@ SWITCH (
 )
 
 -- Measures on FactApplication
-Total Applications = COUNTROWS ( FactApplication )
-Activations = CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[status] = "Activated" ) )
-Failures = CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[status] = "Failed" ) )
-Pending = CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[status] = "Pending" ) )
-Activation Rate = DIVIDE ( [Activations], [Activations] + [Failures] )
-Failure Rate = DIVIDE ( [Failures], [Activations] + [Failures] )
-Avg Activation Hours = CALCULATE ( AVERAGE ( FactApplication[processing_hours] ), KEEPFILTERS ( FactApplication[status] = "Activated" ) )
-Median Activation Hours = CALCULATE ( MEDIAN ( FactApplication[processing_hours] ), KEEPFILTERS ( FactApplication[status] = "Activated" ) )
-SLA Met = CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[SLA Result] = "Met" ) )
-SLA Breaches = CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[SLA Result] = "Breached" ) )
-SLA Compliance = DIVIDE ( [SLA Met], [SLA Met] + [SLA Breaches] )
+
+Total Applications =
+COUNTROWS ( FactApplication )
+
+Activations =
+CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[status] = "Activated" ) )
+
+Failures =
+CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[status] = "Failed" ) )
+
+Pending =
+CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[status] = "Pending" ) )
+
+Activation Rate =
+DIVIDE ( [Activations] + 0, [Activations] + [Failures] )
+
+Failure Rate =
+DIVIDE ( [Failures] + 0, [Activations] + [Failures] )
+
+Avg Activation Hours =
+CALCULATE ( AVERAGE ( FactApplication[processing_hours] ), KEEPFILTERS ( FactApplication[status] = "Activated" ) )
+
+Median Activation Hours =
+CALCULATE ( MEDIAN ( FactApplication[processing_hours] ), KEEPFILTERS ( FactApplication[status] = "Activated" ) )
+
+SLA Met =
+CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[SLA Result] = "Met" ) )
+
+SLA Breaches =
+CALCULATE ( [Total Applications], KEEPFILTERS ( FactApplication[SLA Result] = "Breached" ) )
+
+SLA Compliance =
+DIVIDE ( [SLA Met] + 0, [SLA Met] + [SLA Breaches] )
+
+Activation Target =
+0.93
+
+SLA Target =
+0.99
+
+Activation Gap =
+IF ( NOT ISBLANK ( [Activation Rate] ), 100 * ( [Activation Rate] - [Activation Target] ) )
+
+SLA Gap =
+IF ( NOT ISBLANK ( [SLA Compliance] ), 100 * ( [SLA Compliance] - [SLA Target] ) )
+
+P90 Activation Hours =
+CALCULATE (
+    PERCENTILE.INC ( FactApplication[processing_hours], 0.9 ),
+    KEEPFILTERS ( FactApplication[status] = "Activated" )
+)
+
+Oldest Pending Hours =
+MAXX (
+    FILTER ( FactApplication, FactApplication[status] = "Pending" ),
+    ( DATE ( 2026, 12, 23 ) - FactApplication[submitted_at] ) * 24
+)
+
+Breach Rate =
+DIVIDE ( [SLA Breaches] + 0, [SLA Met] + [SLA Breaches] )
+
+Weekend Breach Rate =
+CALCULATE ( [Breach Rate], KEEPFILTERS ( DimDate[Day Type] = "Weekend" ) )
+
+Failure Share =
+DIVIDE (
+    [Failures],
+    CALCULATE ( [Failures], ALL ( FactApplication[failure_reason] ) )
+)
+
+Reason Rank =
+VAR _reasons =
+    FILTER ( ALL ( FactApplication[failure_reason] ), NOT ISBLANK ( FactApplication[failure_reason] ) )
+RETURN
+    IF ( [Failures] > 0, RANKX ( _reasons, [Failures], , DESC, DENSE ) )
+
+Cumulative Failure Share =
+VAR _count = [Failures]
+VAR _reasons =
+    FILTER ( ALL ( FactApplication[failure_reason] ), NOT ISBLANK ( FactApplication[failure_reason] ) )
+RETURN
+    IF (
+        _count > 0,
+        DIVIDE (
+            SUMX ( FILTER ( _reasons, [Failures] >= _count ), [Failures] ),
+            SUMX ( _reasons, [Failures] )
+        )
+    )
+
+Applications MTD =
+VAR _end = MIN ( MAX ( DimDate[Date] ), DATE ( 2026, 12, 22 ) )
+VAR _start = EOMONTH ( _end, -1 ) + 1
+VAR _stop = _end
+RETURN
+    IF (
+        _start >= DATE ( 2026, 7, 1 ) && MIN ( DimDate[Date] ) <= _end,
+        CALCULATE ( [Total Applications], FILTER ( ALL ( DimDate ), DimDate[Date] >= _start && DimDate[Date] <= _stop ) )
+    )
+
+Previous Month Applications =
+VAR _end = MIN ( MAX ( DimDate[Date] ), DATE ( 2026, 12, 22 ) )
+VAR _start = EOMONTH ( _end, -2 ) + 1
+VAR _stop = EDATE ( _end, -1 )
+RETURN
+    IF (
+        _start >= DATE ( 2026, 7, 1 ) && MIN ( DimDate[Date] ) <= _end,
+        CALCULATE ( [Total Applications], FILTER ( ALL ( DimDate ), DimDate[Date] >= _start && DimDate[Date] <= _stop ) )
+    )
+
+Activation Hours MTD =
+VAR _end = MIN ( MAX ( DimDate[Date] ), DATE ( 2026, 12, 22 ) )
+VAR _start = EOMONTH ( _end, -1 ) + 1
+VAR _stop = _end
+RETURN
+    IF (
+        _start >= DATE ( 2026, 7, 1 ) && MIN ( DimDate[Date] ) <= _end,
+        CALCULATE ( [Avg Activation Hours], FILTER ( ALL ( DimDate ), DimDate[Date] >= _start && DimDate[Date] <= _stop ) )
+    )
+
+Previous Month Activation Hours =
+VAR _end = MIN ( MAX ( DimDate[Date] ), DATE ( 2026, 12, 22 ) )
+VAR _start = EOMONTH ( _end, -2 ) + 1
+VAR _stop = EDATE ( _end, -1 )
+RETURN
+    IF (
+        _start >= DATE ( 2026, 7, 1 ) && MIN ( DimDate[Date] ) <= _end,
+        CALCULATE ( [Avg Activation Hours], FILTER ( ALL ( DimDate ), DimDate[Date] >= _start && DimDate[Date] <= _stop ) )
+    )
+
+Application Growth MoM =
+IF (
+    NOT ISBLANK ( [Applications MTD] ),
+    DIVIDE ( [Applications MTD] - [Previous Month Applications], [Previous Month Applications] )
+)
+
+Activation Hours Change =
+IF (
+    NOT ISBLANK ( [Activation Hours MTD] ) && NOT ISBLANK ( [Previous Month Activation Hours] ),
+    [Activation Hours MTD] - [Previous Month Activation Hours]
+)
+
+Rolling 30 Day Activation =
+VAR _end = MIN ( MAX ( DimDate[Date] ), DATE ( 2026, 12, 22 ) )
+RETURN
+    IF (
+        _end >= DATE ( 2026, 7, 30 ) && MIN ( DimDate[Date] ) <= _end,
+        CALCULATE ( [Activation Rate], FILTER ( ALL ( DimDate ), DimDate[Date] > _end - 30 && DimDate[Date] <= _end ) )
+    )
+
+Decision Summary =
+VAR _fast = CALCULATE ( [Failures], KEEPFILTERS ( FactApplication[SLA Result] = "Met" ) )
+RETURN
+    IF (
+        [Total Applications] > 0,
+        FORMAT ( [Activations] + 0, "#,0" ) & " activated     /     " &
+        FORMAT ( [Failures] + 0, "#,0" ) & " failed     /     " &
+        FORMAT ( [Pending] + 0, "#,0" ) & " pending     •     " &
+        FORMAT ( _fast + 0, "#,0" ) & " failures received a decision within 24 hours.",
+        "No applications in this selection."
+    )
+
+Monthly Comparison =
+VAR _end = MIN ( MAX ( DimDate[Date] ), DATE ( 2026, 12, 22 ) )
+VAR _growth = [Application Growth MoM]
+VAR _delta = [Activation Hours Change]
+RETURN
+    IF ( ISBLANK ( _growth ), "No matched prior month for this selection.",
+        FORMAT ( _end, "MMM" ) & " 1–" & FORMAT ( _end, "d" ) & " vs " &
+        FORMAT ( EDATE ( _end, -1 ), "MMM" ) & " 1–" & FORMAT ( EDATE ( _end, -1 ), "d" ) &
+        "     /     Applications  " & FORMAT ( _growth, "+0.0%;-0.0%;0.0%" ) &
+        IF ( NOT ISBLANK ( _delta ), "     /     Mean activation time  " & FORMAT ( _delta, "+0.00;-0.00;0.00" ) & " h", "" )
+    )
+
+Failure Summary =
+VAR _reasons =
+    FILTER ( ALL ( FactApplication[failure_reason] ), NOT ISBLANK ( FactApplication[failure_reason] ) )
+VAR _top = TOPN ( 1, _reasons, [Failures], DESC, FactApplication[failure_reason], ASC )
+RETURN
+    IF (
+        [Failures] > 0,
+        CONCATENATEX ( _top, FactApplication[failure_reason], ", " ) & " led with " &
+        FORMAT ( MAXX ( _top, [Failures] ), "#,0" ) & " of " & FORMAT ( [Failures], "#,0" ) &
+        " failures. Right-click a reason to inspect its applications.",
+        "No failures in this selection."
+    )
+
+Mon =
+CALCULATE (
+    [Breach Rate],
+    FILTER ( VALUES ( DimDate[Date] ), WEEKDAY ( DimDate[Date], 2 ) = 1 )
+)
+
+Tue =
+CALCULATE (
+    [Breach Rate],
+    FILTER ( VALUES ( DimDate[Date] ), WEEKDAY ( DimDate[Date], 2 ) = 2 )
+)
+
+Wed =
+CALCULATE (
+    [Breach Rate],
+    FILTER ( VALUES ( DimDate[Date] ), WEEKDAY ( DimDate[Date], 2 ) = 3 )
+)
+
+Thu =
+CALCULATE (
+    [Breach Rate],
+    FILTER ( VALUES ( DimDate[Date] ), WEEKDAY ( DimDate[Date], 2 ) = 4 )
+)
+
+Fri =
+CALCULATE (
+    [Breach Rate],
+    FILTER ( VALUES ( DimDate[Date] ), WEEKDAY ( DimDate[Date], 2 ) = 5 )
+)
+
+Sat =
+CALCULATE (
+    [Breach Rate],
+    FILTER ( VALUES ( DimDate[Date] ), WEEKDAY ( DimDate[Date], 2 ) = 6 )
+)
+
+Sun =
+CALCULATE (
+    [Breach Rate],
+    FILTER ( VALUES ( DimDate[Date] ), WEEKDAY ( DimDate[Date], 2 ) = 7 )
+)
+
+Elapsed Hours =
+MAXX (
+    FactApplication,
+    COALESCE (
+        FactApplication[processing_hours],
+        ( DATE ( 2026, 12, 23 ) - FactApplication[submitted_at] ) * 24
+    )
+)

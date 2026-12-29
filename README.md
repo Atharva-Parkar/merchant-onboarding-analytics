@@ -1,6 +1,6 @@
 # Merchant onboarding analytics
 
-How often do merchants get a decision within 24 hours, and how often do they actually get activated? I built a three-page Power BI report to answer both questions using 10,000 synthetic merchant applications.
+How often do merchants get a decision within 24 hours, and how often do they actually get activated? I built a four-page Power BI report to answer both questions using 10,000 synthetic merchant applications.
 
 [Download the Power BI report](https://github.com/Atharva-Parkar/merchant-onboarding-analytics/raw/refs/heads/main/powerbi/merchant-onboarding.pbix) · [Read the analysis](docs/insights.md) · [View the SQL](sql/02_analysis_queries.sql)
 
@@ -23,9 +23,12 @@ Open the [PBIX](powerbi/merchant-onboarding.pbix) in Power BI Desktop. The data 
 
 | Page | What to try |
 | --- | --- |
-| Executive Summary | Compare activation rates by merchant type. December includes only 22 days of submissions. |
-| Failure Analysis | Select E-commerce and check the API error count in the matrix. Use the decomposition tree to explore individual regions. |
-| SLA and Processing Time | Select West and compare weekday and weekend compliance. Leave status unfiltered to include both decisions. |
+| Executive Summary | Compare activation with the 93% example target. December ends on the 22nd, so the volume comparison uses the first 22 days of each month. |
+| Failure Analysis | Choose E-commerce, then right-click the API error bar and drill through to Application Details. |
+| SLA and Processing Time | Compare weekend and weekday cells in the West row. Hover over a region for decision counts and the 90th percentile activation time. |
+| Application Details | Inspect the 108 failed e-commerce applications with an API error, or open the page directly and filter to the eight pending applications. |
+
+The report includes 40 DAX measures, including the weekday calculations and dynamic summaries. The [setup guide](docs/build_guide.md) explains how to change targets, interpret the comparisons and reproduce a drill-through.
 
 ## Reproduce the numbers
 
